@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171717">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="To Do">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-512.png">
+<title>To Do</title>
+<style>
+:root{color-scheme:dark;--bg:#1c1c1e;--card:#111;--text:#f4f4f5;--muted:#9ca3af;--line:#38383b;--green:#16a34a}
+*{box-sizing:border-box}
+body{margin:0;padding:28px 16px 48px;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:760px;margin:auto}
+h1{font-size:30px;font-weight:650;margin:0 0 4px;letter-spacing:-.5px}
+.subtitle{color:var(--muted);margin:0 0 24px}
+.panel,.group{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:17px;margin:0 0 15px}
+.progress-head,.group-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.progress-head strong{font-size:17px}.count{font-size:25px;font-weight:750;color:var(--green);font-variant-numeric:tabular-nums}
+.track{height:8px;background:#29292c;border-radius:99px;overflow:hidden;margin:13px 0 7px}.fill{height:100%;width:0;background:var(--green);transition:width .2s}
+.muted,.due{color:var(--muted);font-size:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+button{font:inherit;color:var(--text);background:#202023;border:1px solid #414145;border-radius:11px;padding:9px 13px;cursor:pointer}
+button:active{transform:scale(.98)}
+.group h2{font-size:17px;font-weight:650;margin:0}
+.pill{font-size:12px;color:var(--muted);background:#242427;border-radius:99px;padding:4px 10px;white-space:nowrap}
+.due{margin:7px 0 8px}
+.task{padding:9px 0;border-top:1px solid #29292c}
+.task:first-of-type{border-top:0}
+.task-row{display:flex;align-items:center;gap:11px;min-height:48px}
+.task label{display:flex;align-items:center;gap:11px;flex:1;min-width:0;cursor:pointer;overflow-wrap:anywhere}
+.task input[type=checkbox]{appearance:auto;-webkit-appearance:checkbox;width:21px;height:21px;min-width:21px;margin:0;accent-color:var(--green);cursor:pointer}
+.task.done .task-label{color:#85858d;text-decoration:line-through}
+.task-label{flex:1}
+.task-actions{display:none;gap:5px}
+body.editing .task-actions{display:flex}
+.task-actions button{padding:3px 9px;color:var(--muted);font-size:13px}
+.subtasks{margin:4px 0 4px 32px;display:flex;flex-direction:column;gap:2px}
+.subtask{display:flex;align-items:center;gap:9px;padding:6px 0;min-height:36px}
+.subtask label{display:flex;align-items:center;gap:9px;flex:1;min-width:0;cursor:pointer;overflow-wrap:anywhere}
+.subtask input[type=checkbox]{width:17px;height:17px;min-width:17px;margin:0;accent-color:var(--green);cursor:pointer}
+.subtask.done .task-label{color:#85858d;text-decoration:line-through}
+.subtask .task-label{font-size:15px}
+.subtask .task-actions button{padding:2px 7px;font-size:12px}
+.sub-add{display:none;gap:8px;margin:6px 0 6px 32px}
+body.editing .sub-add{display:flex}
+.sub-add input{flex:1;min-width:0;background:#252528;color:var(--text);border:1px solid #55555b;border-radius:10px;padding:8px 10px;font:inherit;font-size:14px}
+.sub-add input::placeholder{color:#999}
+.sub-add button{padding:8px 12px;font-size:14px}
+.add-row{display:none;gap:8px;margin-top:13px}
+body.editing .add-row{display:flex}
+.add-row input{flex:1;min-width:0;background:#252528;color:var(--text);border:1px solid #55555b;border-radius:10px;padding:10px 12px;font:inherit}
+.add-row input::placeholder{color:#999}
+.note{color:var(--muted);font-size:12px;margin:20px 2px}
+.install-banner{display:none;background:#202023;border:1px solid #414145;border-radius:11px;padding:10px 13px;margin:0 0 15px;font-size:13px;color:var(--muted)}
+.install-banner button{padding:6px 10px;font-size:13px;margin-left:8px}
+@media(max-width:480px){body{padding:23px 12px 40px}.panel,.group{padding:15px}.actions button{font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+<h1>To Do</h1>
+<p class="subtitle">Main tasks and subtasks</p>
+<div class="install-banner" id="installBanner">
+  Install this app on your phone for offline use.
+  <button id="installBtn" type="button">Install</button>
+</div>
+<section class="panel">
+ <div class="progress-head"><strong>Overall Progress</strong><span class="count" id="count">0/0</span></div>
+ <div class="track"><div class="fill" id="fill" style="width: 0%;"></div></div>
+ <div class="muted" id="percent">0% completed</div>
+ <div class="actions">
+  <button id="editToggle" type="button">Edit tasks</button>
+  <button id="reset" type="button">Reset checkboxes</button>
+  <button id="download" type="button">Download updated list</button>
+ </div>
+</section>
+<div id="groups"></div>
+<p class="note">Tap a checkbox to mark done. Use Edit tasks to add, rename or delete tasks and subtasks. Progress is saved in this browser database (IndexedDB) and works offline. Install from your browser menu to use like an app.</p>
+</main>
+<script>
+const DB_NAME="todo-db", DB_STORE="kv", DB_KEY="data";
+const starter = [
+ {name:"Chores",items:[{text:"Laundry",done:true,subtasks:[]}]},
+ {name:"OJT - Tasks",items:[{text:"TMS",done:false,subtasks:[]},{text:"Inventory",done:true,subtasks:[]}]},
+ {name:"Business Intelligence (BI)",due:"November 20",items:[
+   {text:"Financial Performance Analysis Dashboard",done:false,subtasks:[]},
+   {text:"Research Paper and Documentation",done:false,subtasks:[]},
+   {text:"PowerPoint Presentation and Script",done:false,subtasks:[]},
+   {text:"Video Presentation",done:false,subtasks:[]}]},
+ {name:"Popular Culture",due:"November 18",items:[{text:"Essay 5 (Yellow Pad)",done:false,subtasks:[]}]},
+ {name:"Capstone - Manuscript",items:[
+   {text:"Chapter 1 Revision",done:false,subtasks:[]},
+   {text:"Chapter 2 Revision",done:false,subtasks:[]},
+   {text:"Chapter 3 Revision",done:false,subtasks:[]},
+   {text:"Data Gathering",done:false,subtasks:[]},
+   {text:"Survey and F2F Interview (Muntinlupa Colleges and HEIs)",done:false,subtasks:[]},
+   {text:"Survey and F2F Interview (Senior High School Students, at least 3 high schools in Muntinlupa)",done:false,subtasks:[]},
+   {text:"Manuscript - Printing and Book Bind",done:false,subtasks:[]}]},
+ {name:"Capstone - System Development",items:[
+   {text:"User Management Module",done:false,subtasks:[]},
+   {text:"Student Profile Management Module",done:false,subtasks:[]},
+   {text:"Student Assessment Module",done:false,subtasks:[]},
+   {text:"Academic Performance Analysis Module",done:false,subtasks:[]},
+   {text:"Interest and Skills Assessment Module",done:false,subtasks:[]},
+   {text:"Analytics and Evaluation Module",done:false,subtasks:[]},
+   {text:"College Program Recommendation Module",done:false,subtasks:[]},
+   {text:"Institutional Information Management Module",done:false,subtasks:[]},
+   {text:"Personalized Assessment Report Module",done:false,subtasks:[]},
+   {text:"Institutional Analytics and Recommendation Report Module",done:false,subtasks:[]},
+   {text:"Dashboard and Data Visualization Module",done:false,subtasks:[]},
+   {text:"Report Generation and Export Module",done:false,subtasks:[]},
+   {text:"System Administration Module",done:false,subtasks:[]}]},
+ {name:"Capstone - Evaluation and Checking",items:[
+   {text:"System Evaluation for Students",done:false,subtasks:[]},
+   {text:"System Evaluation for IT Experts",done:false,subtasks:[]},
+   {text:"System Checking (On or Before November 23)",done:false,subtasks:[]},
+   {text:"Manuscript and Research Paper Checking (On or Before November 23)",done:false,subtasks:[]}]},
+ {name:"Exam Reviewers",due:"Before the First Week of December",items:[
+   {text:"Popular Culture",done:false,subtasks:[]},
+   {text:"Information Security (InfoSec)",done:false,subtasks:[]},
+   {text:"Business Intelligence (BI)",done:false,subtasks:[]},
+   {text:"Ethics",done:false,subtasks:[]}]},
+ {name:"OJT - Requirements",due:"November 20",items:[
+   {text:"Letter of Acceptance",done:false,subtasks:[]},
+   {text:"Memorandum of Agreement (MOA)",done:false,subtasks:[]},
+   {text:"Training Program",done:false,subtasks:[]},
+   {text:"Notarization of MOA",done:false,subtasks:[]}]}
+];
+
+function normalize(groups){
+ return (groups||[]).map(g=>({
+   name:String(g.name||""),
+   due:g.due?String(g.due):undefined,
+   items:(g.items||[]).map(x=>{
+     const item = typeof x==="string"?{text:x,done:false,subtasks:[]}:{text:String(x.text??x.name??""),done:!!x.done,subtasks:[]};
+     item.subtasks=(x.subtasks||[]).map(s=>typeof s==="string"?{text:s,done:false}:{text:String(s.text??s.name??""),done:!!s.done});
+     return item;
+   })
+ }));
+}
+
+let data = null;
+let editing = false;
+const el = (id) => document.getElementById(id);
+
+function openDB(){
+  return new Promise((resolve,reject)=>{
+    const req = indexedDB.open(DB_NAME,1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if(!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE);
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function dbGet(){
+  const db = await openDB();
+  return new Promise((resolve,reject)=>{
+    const tx = db.transaction(DB_STORE,"readonly");
+    const store = tx.objectStore(DB_STORE);
+    const r = store.get(DB_KEY);
+    r.onsuccess = () => resolve(r.result);
+    r.onerror = () => reject(r.error);
+  });
+}
+async function dbSet(value){
+  const db = await openDB();
+  return new Promise((resolve,reject)=>{
+    const tx = db.transaction(DB_STORE,"readwrite");
+    const store = tx.objectStore(DB_STORE);
+    const r = store.put(value, DB_KEY);
+    r.onsuccess = () => resolve();
+    r.onerror = () => reject(r.error);
+  });
+}
+
+function counts(item){
+  const subs = item.subtasks||[];
+  if(subs.length){ return {total:subs.length, done:subs.filter(s=>s.done).length}; }
+  return {total:1, done:item.done?1:0};
+}
+function groupCounts(g){
+  let total=0,done=0;
+  (g.items||[]).forEach(it=>{const c=counts(it);total+=c.total;done+=c.done;});
+  return {total,done};
+}
+function allCounts(){
+  let total=0,done=0;
+  (data||[]).forEach(g=>{const c=groupCounts(g);total+=c.total;done+=c.done;});
+  return {total,done};
+}
+
+function escapeHTML(s){return String(s).replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+function persist(){ dbSet(data).catch(()=>{}); render(); }
+
+function render(){
+  const root = el("groups"); root.innerHTML="";
+  (data||[]).forEach((g,gi)=>{
+    const section = document.createElement("section"); section.className="group";
+    const gc = groupCounts(g);
+    section.innerHTML = `<div class="group-head"><h2>${escapeHTML(g.name)}</h2><span class="pill">${gc.done}/${gc.total}</span></div>${g.due?`<p class="due">▦ Due: ${escapeHTML(g.due)}</p>`:""}`;
+    (g.items||[]).forEach((item,ii)=>{
+      const ic = counts(item);
+      const itemChecked = (item.subtasks&&item.subtasks.length) ? (ic.done===ic.total && ic.total>0) : !!item.done;
+      const row = document.createElement("div");
+      row.className = "task" + (itemChecked?" done":"");
+      const rowDiv = document.createElement("div"); rowDiv.className="task-row";
+      const label = document.createElement("label");
+      const checkbox = document.createElement("input"); checkbox.type="checkbox"; checkbox.checked=itemChecked;
+      checkbox.addEventListener("change",()=>{
+        if(item.subtasks&&item.subtasks.length){
+          item.subtasks.forEach(s=>s.done=checkbox.checked);
+        } else {
+          item.done=checkbox.checked;
+        }
+        persist();
+      });
+      const text = document.createElement("span"); text.className="task-label"; text.textContent=item.text;
+      label.append(checkbox,text); rowDiv.append(label);
+      const tools = document.createElement("span"); tools.className="task-actions";
+      const edit = document.createElement("button"); edit.type="button"; edit.textContent="Edit";
+      edit.addEventListener("click",()=>{const v=prompt("Edit task:",item.text); if(v!==null&&v.trim()){item.text=v.trim();persist();}});
+      const del = document.createElement("button"); del.type="button"; del.textContent="\u00d7"; del.setAttribute("aria-label","Delete task");
+      del.addEventListener("click",()=>{if(confirm("Delete this task and its subtasks?")){g.items.splice(ii,1);persist();}});
+      tools.append(edit,del); rowDiv.append(tools); row.append(rowDiv);
+
+      const subs = document.createElement("div"); subs.className="subtasks";
+      (item.subtasks||[]).forEach((sub,si)=>{
+        const srow = document.createElement("div"); srow.className="subtask"+(sub.done?" done":"");
+        const slabel = document.createElement("label");
+        const scb = document.createElement("input"); scb.type="checkbox"; scb.checked=!!sub.done;
+        scb.addEventListener("change",()=>{sub.done=scb.checked;persist();});
+        const stext = document.createElement("span"); stext.className="task-label"; stext.textContent=sub.text;
+        slabel.append(scb,stext); srow.append(slabel);
+        const stools = document.createElement("span"); stools.className="task-actions";
+        const sed = document.createElement("button"); sed.type="button"; sed.textContent="Edit";
+        sed.addEventListener("click",()=>{const v=prompt("Edit subtask:",sub.text); if(v!==null&&v.trim()){sub.text=v.trim();persist();}});
+        const sdel = document.createElement("button"); sdel.type="button"; sdel.textContent="\u00d7"; sdel.setAttribute("aria-label","Delete subtask");
+        sdel.addEventListener("click",()=>{if(confirm("Delete this subtask?")){item.subtasks.splice(si,1);persist();}});
+        stools.append(sed,sdel); srow.append(stools); subs.append(srow);
+      });
+      row.append(subs);
+
+      const subAdd = document.createElement("div"); subAdd.className="sub-add";
+      const subInput = document.createElement("input"); subInput.type="text"; subInput.placeholder="Add a subtask...";
+      const subBtn = document.createElement("button"); subBtn.type="button"; subBtn.textContent="Add";
+      const addSub = ()=>{const v=subInput.value.trim(); if(v){ if(!item.subtasks) item.subtasks=[]; item.subtasks.push({text:v,done:false}); subInput.value=""; persist();}};
+      subBtn.addEventListener("click",addSub); subInput.addEventListener("keydown",e=>{if(e.key==="Enter")addSub();});
+      subAdd.append(subInput,subBtn); row.append(subAdd);
+
+      section.append(row);
+    });
+    const add = document.createElement("div"); add.className="add-row";
+    const input = document.createElement("input"); input.type="text"; input.placeholder="Add a task...";
+    const addBtn = document.createElement("button"); addBtn.type="button"; addBtn.textContent="Add";
+    const addTask = ()=>{const v=input.value.trim(); if(v){ g.items.push({text:v,done:false,subtasks:[]}); input.value=""; persist();}};
+    addBtn.addEventListener("click",addTask); input.addEventListener("keydown",e=>{if(e.key==="Enter")addTask();});
+    add.append(input,addBtn); section.append(add); root.append(section);
+  });
+  const ac = allCounts();
+  el("count").textContent = `${ac.done}/${ac.total}`;
+  const pct = ac.total?Math.round(ac.done/ac.total*100):0;
+  el("percent").textContent = `${pct}% completed`;
+  el("fill").style.width = pct+"%";
+  document.body.classList.toggle("editing",editing);
+  el("editToggle").textContent = editing?"Done editing":"Edit tasks";
+}
+
+el("editToggle").addEventListener("click",()=>{editing=!editing;render();});
+el("reset").addEventListener("click",()=>{if(confirm("Uncheck all completed tasks?")){ (data||[]).forEach(g=>(g.items||[]).forEach(i=>{i.done=false;(i.subtasks||[]).forEach(s=>s.done=false);})); persist();}});
+el("download").addEventListener("click",()=>{
+  const source = document.documentElement.outerHTML;
+  const snapshot = source.replace("const embeddedData = null;", "const embeddedData = "+JSON.stringify(data).replace(/</g,"\\u003c")+";");
+  const blob = new Blob(["<!doctype html>\n"+snapshot],{type:"text/html;charset=utf-8"});
+  const url = URL.createObjectURL(blob); const a=document.createElement("a"); a.href=url; a.download="to-do-checklist.html"; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+
+let deferredPrompt = null;
+const banner = el("installBanner");
+const installBtn = el("installBtn");
+window.addEventListener("beforeinstallprompt",(e)=>{e.preventDefault();deferredPrompt=e;banner.style.display="block";});
+installBtn.addEventListener("click",async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;banner.style.display="none";});
+window.addEventListener("appinstalled",()=>{banner.style.display="none";});
+
+if("serviceWorker" in navigator){ navigator.serviceWorker.register("./sw.js").catch(()=>{}); }
+
+(async function(){
+  try{
+    const saved = await dbGet();
+    data = normalize(saved ? saved : (window.embeddedData||starter));
+  }catch(e){
+    try{ data = normalize(window.embeddedData||starter); }catch(e2){ data = normalize(starter); }
+  }
+  if(!data) data = normalize(starter);
+  render();
+})();
+</script>
+</body>
+</html>
