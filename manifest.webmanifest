@@ -3,7 +3,9 @@
   "short_name": "BZBEE",
   "description": "A friendly task and productivity app.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#0d1117",
   "theme_color": "#0d1117",
   "icons": [

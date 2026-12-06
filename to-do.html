@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171717">
+<title>To Do</title>
+<style>
+:root{color-scheme:dark;--bg:#1c1c1e;--card:#111;--text:#f4f4f5;--muted:#9ca3af;--line:#38383b;--green:#16a34a}
+*{box-sizing:border-box}
+body{margin:0;padding:28px 16px 48px;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:760px;margin:auto}
+h1{font-size:30px;font-weight:650;margin:0 0 4px;letter-spacing:-.5px}
+.subtitle{color:var(--muted);margin:0 0 24px}
+.panel,.group{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:17px;margin:0 0 15px}
+.progress-head,.group-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.progress-head strong{font-size:17px}.count{font-size:25px;font-weight:750;color:var(--green);font-variant-numeric:tabular-nums}
+.track{height:8px;background:#29292c;border-radius:99px;overflow:hidden;margin:13px 0 7px}.fill{height:100%;width:0;background:var(--green);transition:width .2s}
+.muted,.due{color:var(--muted);font-size:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+button{font:inherit;color:var(--text);background:#202023;border:1px solid #414145;border-radius:11px;padding:9px 13px;cursor:pointer}
+button:active{transform:scale(.98)}
+.group h2{font-size:17px;font-weight:650;margin:0}
+.pill{font-size:12px;color:var(--muted);background:#242427;border-radius:99px;padding:4px 10px;white-space:nowrap}
+.due{margin:7px 0 8px}
+.task{display:flex;align-items:center;gap:11px;padding:9px 0;border-top:1px solid #29292c;min-height:48px}
+.task:first-of-type{border-top:0}
+.task label{display:flex;align-items:center;gap:11px;flex:1;min-width:0;cursor:pointer;overflow-wrap:anywhere}
+.task input[type=checkbox]{appearance:auto;-webkit-appearance:checkbox;width:21px;height:21px;min-width:21px;margin:0;accent-color:var(--green);cursor:pointer}
+.task.done .task-label{color:#85858d;text-decoration:line-through}
+.task-label{flex:1}
+.task-actions{display:none;gap:5px}
+body.editing .task-actions{display:flex}
+.task-actions button{padding:3px 9px;color:var(--muted);font-size:13px}
+.add-row{display:none;gap:8px;margin-top:13px}
+body.editing .add-row{display:flex}
+.add-row input{flex:1;min-width:0;background:#252528;color:var(--text);border:1px solid #55555b;border-radius:10px;padding:10px 12px;font:inherit}
+.add-row input::placeholder{color:#999}
+.note{color:var(--muted);font-size:12px;margin:20px 2px}
+@media(max-width:480px){body{padding:23px 12px 40px}.panel,.group{padding:15px}.actions button{font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+<h1>To Do</h1>
+<p class="subtitle">November 17 – December 2026</p>
+<section class="panel">
+ <div class="progress-head"><strong>Overall Progress</strong><span class="count" id="count">2/40</span></div>
+ <div class="track"><div class="fill" id="fill" style="width: 5%;"></div></div>
+ <div class="muted" id="percent">5% completed</div>
+ <div class="actions">
+  <button id="editToggle" type="button">Edit tasks</button>
+  <button id="reset" type="button">Reset checkboxes</button>
+  <button id="download" type="button">Download updated list</button>
+ </div>
+</section>
+<div id="groups"><section class="group"><div class="group-head"><h2>Chores</h2><span class="pill">1/1</span></div><div class="task done"><label><input type="checkbox"><span class="task-label">Laundry</span></label><span class="task-actions"><button type="button">Edit</button><button type="button" aria-label="Delete task">×</button></span></div><div class="add-row"><input type="text" placeholder="Add a task…"><button type="button">Add</button></div></section><section class="group"><div class="group-head"><h2>OJT – Tasks</h2><span class="pill">1/2</span></div><div class="task"><label><input type="checkbox"><span class="task-label">TMS</span></label><span class="task-actions"><button type="button">Edit</button><button type="button" aria-label="Delete task">×</button></span></div><div class="task done"><label><input type="checkbox"><span class="task-label">Inventory</span></label><span class="task-actions"><button type="button">Edit</button><button type="button" aria-label="Delete task">×</button></span></div><div class="add-row"><input type="text" placeholder="Add a task…"><button type="button">Add</button></div></section><section class="group"><div class="group-head"><h2>Business Intelligence (BI)</h2><span class="pill">0/4</span></div><p class="due">▦ Due: November 20</p><div class="task"><label><input type="checkbox"><span class="task-label">Financial Performance Analysis Dashboard</span></label><span class="task-actions"><button type="button">Edit</button><button type="button" aria-label="Delete task">×</button></span></div><div class="task"><label><input type="checkbox"><span class="task-label">Research Paper and Documentation</span></label><span class="task-actions"><button type="button">Edit</button><button type="button" aria-label="Delete task">×</button></span></div><div class="task"><label><input type="checkbox"><span class="task-label">PowerPoint Presentation and Script</span></label><span class="task-actions"><button type="button">Edit</button><button type="button" aria-label="Delete task">×</button></span></div><div class="task"><label><input type="checkbox"><span class="task-label">Video Presentation</span></label><span class="task-actions"><button type="button">Edit</button><button type="button" aria-label="Delete task">×</button></span></div><div class="add-row"><input type="text" placeholder="Add a task…"><button type="button">Add</button></div></section><section class="group"><div class="group-head"><h2>Popular Culture</h2><span class="pill">0/1</span></div><p class="due">▦ Due: November 18</p><div class="task"><label><input type="checkbox"><span class="task-label">Essay 5 (Yellow Pad)</span></label><span class="task-actions"><button type="button">Edit</button><button type="button" aria-label="Delete task">×</button></span></div><div class="add-row"><input type="text" placeholder="Add a task…"><button type="button">Add</button></div></section><section class="group"><div class="group-head"><h2>Capstone – Manuscript</h2><span class="pill">0/7</span></div><div class="task"><label><input type="checkbox"><span class="task-label">Chapter 1 Revision</span></label><span class="task-actions"><button type="button">Edit</button><button type="button" aria-label="Delete task">×</button></span></div><div class="task"><label><input type="checkbox"><span class="task-label">Chapter 2 Revision</span></label><span class="task-actions"><button type="button">Edit</button><button type="button" aria-label="Delete task">×</button></span></div><div class="task"><label><input type="checkbox"><span class="task-label">Chapter 3 Revision</span></label><span class="task-actions"><button type="button">Edit</button><button type="button" aria-label="Delete task">×</button></span></div><div class="task"><label><input type="checkbox"><span class="task-label">Data Gathering</span></label><span class="task-actions"><button type="button">Edit</button><button type="button" aria-label="Delete task">×</button></span></div><div class="task"><label><input type="checkbox"><span class="task-label">Survey and F2F Interview (Muntinlupa Colleges and HEIs)</span></label><span class="task-actions"><button type="button">Edit</button><button type="button" aria-label="Delete task">×</button></span></div><div class="task"><label><input type="checkbox"><span class="task-label">Survey and F2F Interview (Senior High School Students, at least 3 high schools in Muntinlupa)</span></label><span class="task-actions"><button type="button">Edit</button><button type="button" aria-label="Delete task">×</button></span></div><div class="task"><label><input type="checkbox"><span class="task-label">Manuscript – Printing and Book Bind</span></label><span class="task-actions"><button type="button">Edit</button><button type="button" aria-label="Delete task">×</button></span></div><div class="add-row"><input type="text" placeholder="Add a task…"><button type="button">Add</button></div></section><section class="group"><div class="group-head"><h2>Capstone – System Development</h2><span class="pill">0/13</span></div><div class="task"><label><input type="checkbox"><span class="task-label">User Management Module</span></label><span class="task-actions"><button type="button">Edit</button><button type="button" aria-label="Delete task">×</button></span></div><div class="task"><label><input type="checkbox"><span class="task-label">Student Profile Management Module</span></label><span class="task-actions"><button type="button">Edit</button><button type="button" aria-label="Delete task">×</button></span></div><div class="task"><label><input type="checkbox"><span class="task-label">Student Assessment Module</span></label><span class="task-actions"><button type="button">Edit</button><button type="button" aria-label="Delete task">×</button></span></div><div class="task"><label><input type="checkbox"><span class="task-label">Academic Performance Analysis Module</span></label><span class="task-actions"><button type="button">Edit</button><button type="button" aria-label="Delete task">×</button></span></div><div class="task"><label><input type="checkbox"><span class="task-label">Interest and Skills Assessment Module</span></label><span class="task-actions"><button type="button">Edit</button><button type="button" aria-label="Delete task">×</button></span></div><div class="task"><label><input type="checkbox"><span class="task-label">Analytics and Evaluation Module</span></label><span class="task-actions"><button type="button">Edit</button><button type="button" aria-label="Delete task">×</button></span></div><div class="task"><label><input type="checkbox"><span class="task-label">College Program Recommendation Module</span></label><span class="task-actions"><button type="button">Edit</button><button type="button" aria-label="Delete task">×</button></span></div><div class="task"><label><input type="checkbox"><span class="task-label">Institutional Information Management Module</span></label><span class="task-actions"><button type="button">Edit</button><button type="button" aria-label="Delete task">×</button></span></div><div class="task"><label><input type="checkbox"><span class="task-label">Personalized Assessment Report Module</span></label><span class="task-actions"><button type="button">Edit</button><button type="button" aria-label="Delete task">×</button></span></div><div class="task"><label><input type="checkbox"><span class="task-label">Institutional Analytics and Recommendation Report Module</span></label><span class="task-actions"><button type="button">Edit</button><button type="button" aria-label="Delete task">×</button></span></div><div class="task"><label><input type="checkbox"><span class="task-label">Dashboard and Data Visualization Module</span></label><span class="task-actions"><button type="button">Edit</button><button type="button" aria-label="Delete task">×</button></span></div><div class="task"><label><input type="checkbox"><span class="task-label">Report Generation and Export Module</span></label><span class="task-actions"><button type="button">Edit</button><button type="button" aria-label="Delete task">×</button></span></div><div class="task"><label><input type="checkbox"><span class="task-label">System Administration Module</span></label><span class="task-actions"><button type="button">Edit</button><button type="button" aria-label="Delete task">×</button></span></div><div class="add-row"><input type="text" placeholder="Add a task…"><button type="button">Add</button></div></section><section class="group"><div class="group-head"><h2>Capstone – Evaluation and Checking</h2><span class="pill">0/4</span></div><div class="task"><label><input type="checkbox"><span class="task-label">System Evaluation for Students</span></label><span class="task-actions"><button type="button">Edit</button><button type="button" aria-label="Delete task">×</button></span></div><div class="task"><label><input type="checkbox"><span class="task-label">System Evaluation for IT Experts</span></label><span class="task-actions"><button type="button">Edit</button><button type="button" aria-label="Delete task">×</button></span></div><div class="task"><label><input type="checkbox"><span class="task-label">System Checking (On or Before November 23)</span></label><span class="task-actions"><button type="button">Edit</button><button type="button" aria-label="Delete task">×</button></span></div><div class="task"><label><input type="checkbox"><span class="task-label">Manuscript and Research Paper Checking (On or Before November 23)</span></label><span class="task-actions"><button type="button">Edit</button><button type="button" aria-label="Delete task">×</button></span></div><div class="add-row"><input type="text" placeholder="Add a task…"><button type="button">Add</button></div></section><section class="group"><div class="group-head"><h2>Exam Reviewers</h2><span class="pill">0/4</span></div><p class="due">▦ Due: Before the First Week of December</p><div class="task"><label><input type="checkbox"><span class="task-label">Popular Culture</span></label><span class="task-actions"><button type="button">Edit</button><button type="button" aria-label="Delete task">×</button></span></div><div class="task"><label><input type="checkbox"><span class="task-label">Information Security (InfoSec)</span></label><span class="task-actions"><button type="button">Edit</button><button type="button" aria-label="Delete task">×</button></span></div><div class="task"><label><input type="checkbox"><span class="task-label">Business Intelligence (BI)</span></label><span class="task-actions"><button type="button">Edit</button><button type="button" aria-label="Delete task">×</button></span></div><div class="task"><label><input type="checkbox"><span class="task-label">Ethics</span></label><span class="task-actions"><button type="button">Edit</button><button type="button" aria-label="Delete task">×</button></span></div><div class="add-row"><input type="text" placeholder="Add a task…"><button type="button">Add</button></div></section><section class="group"><div class="group-head"><h2>OJT – Requirements</h2><span class="pill">0/4</span></div><p class="due">▦ Due: November 20</p><div class="task"><label><input type="checkbox"><span class="task-label">Letter of Acceptance</span></label><span class="task-actions"><button type="button">Edit</button><button type="button" aria-label="Delete task">×</button></span></div><div class="task"><label><input type="checkbox"><span class="task-label">Memorandum of Agreement (MOA)</span></label><span class="task-actions"><button type="button">Edit</button><button type="button" aria-label="Delete task">×</button></span></div><div class="task"><label><input type="checkbox"><span class="task-label">Training Program</span></label><span class="task-actions"><button type="button">Edit</button><button type="button" aria-label="Delete task">×</button></span></div><div class="task"><label><input type="checkbox"><span class="task-label">Notarization of MOA</span></label><span class="task-actions"><button type="button">Edit</button><button type="button" aria-label="Delete task">×</button></span></div><div class="add-row"><input type="text" placeholder="Add a task…"><button type="button">Add</button></div></section></div>
+<p class="note">Tick the boxes to mark tasks complete. Use “Edit tasks” to add, rename, or delete tasks. Progress is saved in this browser. To share the same live checklist with others, it needs to be hosted with shared online storage.</p>
+</main>
+<script>
+const embeddedData = [{"name":"Chores","items":[{"text":"Laundry","done":true}]},{"name":"OJT – Tasks","items":[{"text":"TMS","done":false},{"text":"Inventory","done":true}]},{"name":"Business Intelligence (BI)","due":"November 20","items":[{"text":"Financial Performance Analysis Dashboard","done":false},{"text":"Research Paper and Documentation","done":false},{"text":"PowerPoint Presentation and Script","done":false},{"text":"Video Presentation","done":false}]},{"name":"Popular Culture","due":"November 18","items":[{"text":"Essay 5 (Yellow Pad)","done":false}]},{"name":"Capstone – Manuscript","items":[{"text":"Chapter 1 Revision","done":false},{"text":"Chapter 2 Revision","done":false},{"text":"Chapter 3 Revision","done":false},{"text":"Data Gathering","done":false},{"text":"Survey and F2F Interview (Muntinlupa Colleges and HEIs)","done":false},{"text":"Survey and F2F Interview (Senior High School Students, at least 3 high schools in Muntinlupa)","done":false},{"text":"Manuscript – Printing and Book Bind","done":false}]},{"name":"Capstone – System Development","items":[{"text":"User Management Module","done":false},{"text":"Student Profile Management Module","done":false},{"text":"Student Assessment Module","done":false},{"text":"Academic Performance Analysis Module","done":false},{"text":"Interest and Skills Assessment Module","done":false},{"text":"Analytics and Evaluation Module","done":false},{"text":"College Program Recommendation Module","done":false},{"text":"Institutional Information Management Module","done":false},{"text":"Personalized Assessment Report Module","done":false},{"text":"Institutional Analytics and Recommendation Report Module","done":false},{"text":"Dashboard and Data Visualization Module","done":false},{"text":"Report Generation and Export Module","done":false},{"text":"System Administration Module","done":false}]},{"name":"Capstone – Evaluation and Checking","items":[{"text":"System Evaluation for Students","done":false},{"text":"System Evaluation for IT Experts","done":false},{"text":"System Checking (On or Before November 23)","done":false},{"text":"Manuscript and Research Paper Checking (On or Before November 23)","done":false}]},{"name":"Exam Reviewers","due":"Before the First Week of December","items":[{"text":"Popular Culture","done":false},{"text":"Information Security (InfoSec)","done":false},{"text":"Business Intelligence (BI)","done":false},{"text":"Ethics","done":false}]},{"name":"OJT – Requirements","due":"November 20","items":[{"text":"Letter of Acceptance","done":false},{"text":"Memorandum of Agreement (MOA)","done":false},{"text":"Training Program","done":false},{"text":"Notarization of MOA","done":false}]}];
+const starter = [
+ {name:"Chores",items:["Laundry"]},
+ {name:"OJT – Tasks",items:["TMS","Inventory"]},
+ {name:"Business Intelligence (BI)",due:"November 20",items:["Financial Performance Analysis Dashboard","Research Paper and Documentation","PowerPoint Presentation and Script","Video Presentation"]},
+ {name:"Popular Culture",due:"November 18",items:["Essay 5 (Yellow Pad)"]},
+ {name:"Capstone – Manuscript",items:["Chapter 1 Revision","Chapter 2 Revision","Chapter 3 Revision","Data Gathering","Survey and F2F Interview (Muntinlupa Colleges and HEIs)","Survey and F2F Interview (Senior High School Students, at least 3 high schools in Muntinlupa)","Manuscript – Printing and Book Bind"]},
+ {name:"Capstone – System Development",items:["User Management Module","Student Profile Management Module","Student Assessment Module","Academic Performance Analysis Module","Interest and Skills Assessment Module","Analytics and Evaluation Module","College Program Recommendation Module","Institutional Information Management Module","Personalized Assessment Report Module","Institutional Analytics and Recommendation Report Module","Dashboard and Data Visualization Module","Report Generation and Export Module","System Administration Module"]},
+ {name:"Capstone – Evaluation and Checking",items:["System Evaluation for Students","System Evaluation for IT Experts","System Checking (On or Before November 23)","Manuscript and Research Paper Checking (On or Before November 23)"]},
+ {name:"Exam Reviewers",due:"Before the First Week of December",items:["Popular Culture","Information Security (InfoSec)","Business Intelligence (BI)","Ethics"]},
+ {name:"OJT – Requirements",due:"November 20",items:["Letter of Acceptance","Memorandum of Agreement (MOA)","Training Program","Notarization of MOA"]}
+];
+const KEY="todo-checklist-fixed-v2";
+function normalize(groups){
+ return groups.map(g=>({...g,items:(g.items||[]).map(x=>typeof x==="string"?{text:x,done:false}:{text:String(x.text??x.name??""),done:!!x.done})}));
+}
+let data;
+try{
+ const saved=localStorage.getItem(KEY);
+ data=normalize(saved?JSON.parse(saved):(embeddedData||starter));
+}catch(e){data=normalize(embeddedData||starter);}
+let editing=false;
+const el=id=>document.getElementById(id);
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){} render();}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function render(){
+ const root=el("groups");root.innerHTML="";
+ let total=0,done=0;
+ data.forEach((g,gi)=>{
+  const section=document.createElement("section");section.className="group";
+  const completed=g.items.filter(x=>x.done).length;total+=g.items.length;done+=completed;
+  section.innerHTML=`<div class="group-head"><h2>${escapeHTML(g.name)}</h2><span class="pill">${completed}/${g.items.length}</span></div>${g.due?`<p class="due">▦ Due: ${escapeHTML(g.due)}</p>`:""}`;
+  g.items.forEach((item,ii)=>{
+   const row=document.createElement("div");row.className="task"+(item.done?" done":"");
+   const label=document.createElement("label");
+   const checkbox=document.createElement("input");checkbox.type="checkbox";checkbox.checked=!!item.done;
+   checkbox.addEventListener("change",()=>{item.done=checkbox.checked;persist();});
+   const text=document.createElement("span");text.className="task-label";text.textContent=item.text;
+   label.append(checkbox,text);row.append(label);
+   const tools=document.createElement("span");tools.className="task-actions";
+   const edit=document.createElement("button");edit.type="button";edit.textContent="Edit";
+   edit.addEventListener("click",()=>{const value=prompt("Edit task:",item.text);if(value!==null&&value.trim()){item.text=value.trim();persist();}});
+   const del=document.createElement("button");del.type="button";del.textContent="×";del.setAttribute("aria-label","Delete task");
+   del.addEventListener("click",()=>{if(confirm("Delete this task?")){g.items.splice(ii,1);persist();}});
+   tools.append(edit,del);row.append(tools);section.append(row);
+  });
+  const add=document.createElement("div");add.className="add-row";
+  const input=document.createElement("input");input.type="text";input.placeholder="Add a task…";
+  const addBtn=document.createElement("button");addBtn.type="button";addBtn.textContent="Add";
+  const addTask=()=>{const value=input.value.trim();if(value){g.items.push({text:value,done:false});persist();}};
+  addBtn.addEventListener("click",addTask);input.addEventListener("keydown",e=>{if(e.key==="Enter")addTask();});
+  add.append(input,addBtn);section.append(add);root.append(section);
+ });
+ el("count").textContent=`${done}/${total}`;
+ const pct=total?Math.round(done/total*100):0;el("percent").textContent=`${pct}% completed`;el("fill").style.width=pct+"%";
+ document.body.classList.toggle("editing",editing);el("editToggle").textContent=editing?"Done editing":"Edit tasks";
+}
+el("editToggle").addEventListener("click",()=>{editing=!editing;render();});
+el("reset").addEventListener("click",()=>{if(confirm("Uncheck all completed tasks?")){data.forEach(g=>g.items.forEach(i=>i.done=false));persist();}});
+el("download").addEventListener("click",()=>{
+ const source=document.documentElement.outerHTML;
+ const snapshot=source.replace("const embeddedData = null; // Replaced with the latest task list when you download an updated copy.", "const embeddedData = "+JSON.stringify(data).replace(/</g,"\\u003c")+";");
+ const blob=new Blob(["<!doctype html>\n"+snapshot],{type:"text/html;charset=utf-8"});
+ const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="to-do-checklist.html";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+render();
+</script>
+
+</body></html>

@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171717">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="To Do">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-512.png">
+<title>To Do</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root {
+    --bg: #121212;
+    --panel: #1e1e1e;
+    --panel-2: #262626;
+    --border: #333333;
+    --text: #e6e6e6;
+    --muted: #9b9b9b;
+    --accent: #4f8cff;
+    --accent-2: #6aa3ff;
+    --good: #4ade80;
+    --danger: #f87171;
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 24px 16px 48px;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 28px;
+    letter-spacing: 0.2px;
+  }
+  .subtitle {
+    color: var(--muted);
+    margin: 0 0 16px;
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+
+  .progress {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .progress strong { font-size: 14px; }
+  .progress .bar {
+    flex: 1;
+    height: 8px;
+    background: var(--panel-2);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress .bar > span {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    width: 0%;
+    transition: width .2s ease;
+  }
+  .progress .meta {
+    color: var(--muted);
+    font-size: 13px;
+    min-width: 90px;
+    text-align: right;
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  button {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 12px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.danger { background: #3b1f1f; border-color: #5a2a2a; color: #ffb4b4; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  button:hover:not(:disabled) { filter: brightness(1.08); }
+
+  .task-group {
+    margin-top: 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--panel);
+  }
+  .group-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    background: var(--panel-2);
+    border-bottom: 1px solid var(--border);
+  }
+  .group-header h2 {
+    margin: 0;
+    font-size: 16px;
+  }
+  .group-header .count {
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .group-body { padding: 8px 10px; }
+
+  .item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 6px;
+    border-radius: 8px;
+  }
+  .item:hover { background: rgba(255,255,255,0.03); }
+  .item label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    flex: 1;
+  }
+  .item input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--accent);
+  }
+  .item .text {
+    flex: 1;
+    font-size: 15px;
+  }
+  .item.done .text {
+    color: var(--muted);
+    text-decoration: line-through;
+  }
+  .item .actions {
+    display: flex;
+    gap: 6px;
+    opacity: 0;
+    transition: opacity .15s ease;
+  }
+  .item:hover .actions { opacity: 1; }
+  .item .actions button {
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+
+  .subtasks {
+    margin-left: 28px;
+    margin-top: 4px;
+    border-left: 2px solid var(--border);
+    padding-left: 10px;
+  }
+  .subtask {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+  }
+  .subtask input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--accent);
+  }
+  .subtask .text { flex: 1; font-size: 14px; }
+  .subtask.done .text { color: var(--muted); text-decoration: line-through; }
+  .subtask .actions { display: flex; gap: 4px; opacity: 0; transition: opacity .15s; }
+  .subtask:hover .actions { opacity: 1; }
+  .subtask .actions button { padding: 2px 6px; font-size: 11px; }
+
+  .add-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .add-row input {
+    flex: 1;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    color: var(--text);
+    font-size: 14px;
+  }
+  .add-row input:focus { outline: none; border-color: var(--accent); }
+
+  .due { color: var(--muted); font-size: 12px; margin-top: 2px; }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+  }
+  .modal-backdrop.show { display: flex; }
+  .modal {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    width: 100%;
+    max-width: 400px;
+    margin: 16px;
+  }
+  .modal h3 { margin: 0 0 12px; }
+  .modal input {
+    width: 100%;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: var(--text);
+    font-size: 14px;
+    margin-bottom: 12px;
+  }
+  .modal input:focus { outline: none; border-color: var(--accent); }
+  .modal .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+
+  .user-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .user-bar .email { color: var(--text); }
+
+  .loading { text-align: center; padding: 40px; color: var(--muted); }
+  .spinner {
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+  }
+  .empty-state h3 { color: var(--text); margin-bottom: 8px; }
+
+  .auth-screen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 24px;
+    background: var(--bg);
+  }
+  .auth-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 40px;
+    width: 100%;
+    max-width: 400px;
+    text-align: center;
+  }
+  .auth-card h2 { margin: 0 0 8px; font-size: 24px; }
+  .auth-card p { color: var(--muted); margin: 0 0 24px; font-size: 14px; }
+  .google-btn {
+    background: #fff;
+    color: #333;
+    border: none;
+    border-radius: 8px;
+    padding: 14px 28px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    transition: all 0.2s;
+  }
+  .google-btn:hover {
+    background: #f5f5f5;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+  .google-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  .google-icon {
+    width: 20px;
+    height: 20px;
+  }
+  .auth-error {
+    color: var(--danger);
+    font-size: 13px;
+    margin-top: 16px;
+    display: none;
+  }
+  .auth-error.show { display: block; }
+
+  @media (max-width: 600px) {
+    .item .actions, .subtask .actions { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="loading" style="padding: 80px 20px;">
+    <div class="spinner"></div>
+    <p style="margin-top: 16px;">Loading...</p>
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL = 'https://ixvpbrtuaithpplmycno.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml4dnBicnR1YWl0aHBwbG15Y25vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMTc4ODEsImV4cCI6MjExMTc5Mzg4MX0.c8iTGpKxFdq2ZHCsjgRHP9oObIWmJ8DxVNT01UaEb1s';
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+let currentUser = null;
+let todos = [];
+
+// ---- Google Auth ----
+async function checkAuth() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (session) {
+    currentUser = session.user;
+    return true;
+  }
+  return false;
+}
+
+function renderAuthScreen() {
+  document.getElementById('app').innerHTML = `
+    <div class="auth-screen">
+      <div class="auth-card">
+        <h2>Sign in to To Do</h2>
+        <p>Sign in with Google to sync your tasks across devices</p>
+        <button class="google-btn" id="google-btn" onclick="signInWithGoogle()">
+          <svg class="google-icon" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+          </svg>
+          Continue with Google
+        </button>
+        <div class="auth-error" id="auth-error"></div>
+      </div>
+    </div>
+  `;
+}
+
+async function signInWithGoogle() {
+  const btn = document.getElementById('google-btn');
+  btn.disabled = true;
+  btn.innerHTML = `
+    <svg class="google-icon" viewBox="0 0 24 24">
+      <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+      <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+      <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+      <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+    </svg>
+    Signing in with Google...
+  `;
+
+  try {
+    const { data, error } = await sb.auth.signInWithOAuth({
+      provider: 'google',
+    });
+
+    if (error) throw error;
+
+    // If OAuth flow is handled by Supabase, the user will be redirected to Google
+    // After Google auth, they'll be redirected back to this page
+    // The session will be available after redirect
+  } catch (err) {
+    console.error('Google sign in error:', err);
+    const errEl = document.getElementById('auth-error');
+    errEl.textContent = err.message || 'Google sign in failed';
+    errEl.classList.add('show');
+    btn.disabled = false;
+    btn.innerHTML = `
+      <svg class="google-icon" viewBox="0 0 24 24">
+        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+      </svg>
+      Continue with Google
+    `;
+  }
+}
+
+async function signOut() {
+  await sb.auth.signOut();
+  currentUser = null;
+  todos = [];
+  renderAuthScreen();
+}
+
+// ---- Data ----
+async function loadTodos() {
+  const { data, error } = await sb
+    .from('todos')
+    .select('*')
+    .order('created_at', { ascending: true });
+  if (error) {
+    console.error('Failed to load todos:', error);
+    return;
+  }
+  todos = (data || []).map(t => ({
+    id: t.id,
+    text: t.text,
+    done: t.done,
+    subtasks: t.subtasks || [],
+    dueDate: t.due_date,
+    createdAt: t.created_at
+  }));
+}
+
+function computeProgress() {
+  let total = 0, done = 0;
+  for (const t of todos) {
+    total++;
+    if (t.done) done++;
+    for (const s of t.subtasks) {
+      total++;
+      if (s.done) done++;
+    }
+  }
+  return { total, done };
+}
+
+async function addTodo(text, dueDate) {
+  const { data, error } = await sb
+    .from('todos')
+    .insert({ user_id: currentUser.id, text, subtasks: [], done: false, due_date: dueDate })
+    .select()
+    .single();
+  if (error) { console.error(error); alert('Failed to add task: ' + error.message); return; }
+  todos.push({ id: data.id, text: data.text, done: data.done, subtasks: data.subtasks || [], dueDate: data.due_date, createdAt: data.created_at });
+  renderApp();
+}
+
+async function toggleTodo(id) {
+  const t = todos.find(x => x.id === id);
+  if (!t) return;
+  t.done = !t.done;
+  const { error } = await sb.from('todos').update({ done: t.done }).eq('id', id);
+  if (error) console.error(error);
+  renderApp();
+}
+
+async function editTodo(id) {
+  const t = todos.find(x => x.id === id);
+  if (!t) return;
+  const newText = prompt('Edit task:', t.text);
+  if (newText === null || newText.trim() === '') return;
+  t.text = newText.trim();
+  const { error } = await sb.from('todos').update({ text: t.text }).eq('id', id);
+  if (error) console.error(error);
+  renderApp();
+}
+
+async function deleteTodo(id) {
+  if (!confirm('Delete this task and its subtasks?')) return;
+  const { error } = await sb.from('todos').delete().eq('id', id);
+  if (error) console.error(error);
+  todos = todos.filter(t => t.id !== id);
+  renderApp();
+}
+
+async function addSubtask(todoId, text) {
+  const t = todos.find(x => x.id === todoId);
+  if (!t) return;
+  t.subtasks.push({ text, done: false });
+  const { error } = await sb.from('todos').update({ subtasks: t.subtasks }).eq('id', todoId);
+  if (error) console.error(error);
+  renderApp();
+}
+
+async function toggleSubtask(todoId, index) {
+  const t = todos.find(x => x.id === todoId);
+  if (!t) return;
+  t.subtasks[index].done = !t.subtasks[index].done;
+  const { error } = await sb.from('todos').update({ subtasks: t.subtasks }).eq('id', todoId);
+  if (error) console.error(error);
+  renderApp();
+}
+
+async function editSubtask(todoId, index) {
+  const t = todos.find(x => x.id === todoId);
+  if (!t) return;
+  const newText = prompt('Edit subtask:', t.subtasks[index].text);
+  if (newText === null || newText.trim() === '') return;
+  t.subtasks[index].text = newText.trim();
+  const { error } = await sb.from('todos').update({ subtasks: t.subtasks }).eq('id', todoId);
+  if (error) console.error(error);
+  renderApp();
+}
+
+async function deleteSubtask(todoId, index) {
+  const t = todos.find(x => x.id === todoId);
+  if (!t) return;
+  if (!confirm('Delete this subtask?')) return;
+  t.subtasks.splice(index, 1);
+  const { error } = await sb.from('todos').update({ subtasks: t.subtasks }).eq('id', todoId);
+  if (error) console.error(error);
+  renderApp();
+}
+
+// ---- Real-time sync ----
+function subscribeRealtime() {
+  sb.channel('todos-changes')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'todos', filter: `user_id=eq.${currentUser.id}` }, async () => {
+      await loadTodos();
+      renderApp();
+    })
+    .subscribe();
+}
+
+// ---- Download ----
+function downloadList() {
+  const { total, done } = computeProgress();
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  let html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>To Do — Snapshot</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 720px; margin: 24px auto; padding: 0 16px; color: #222; }
+  h1 { margin-bottom: 4px; }
+  .meta { color: #666; font-size: 14px; margin-bottom: 16px; }
+  .group { border: 1px solid #ddd; border-radius: 8px; margin-bottom: 12px; overflow: hidden; }
+  .group h2 { margin: 0; padding: 10px 14px; background: #f5f5f5; font-size: 16px; display: flex; justify-content: space-between; }
+  .group .count { color: #888; font-weight: normal; font-size: 13px; }
+  .item { padding: 8px 14px; border-top: 1px solid #eee; }
+  .item.done .text { text-decoration: line-through; color: #999; }
+  .sub { margin-left: 24px; padding: 4px 0; font-size: 14px; }
+  .sub.done { text-decoration: line-through; color: #999; }
+  .due { color: #888; font-size: 12px; }
+</style>
+</head>
+<body>
+<h1>To Do</h1>
+<div class="meta">Snapshot — ${done}/${total} (${pct}%) completed · ${new Date().toLocaleString()}</div>
+`;
+
+  for (const t of todos) {
+    const subDone = t.subtasks.filter(s => s.done).length;
+    const groupTotal = 1 + t.subtasks.length;
+    const groupCompleted = (t.done ? 1 : 0) + subDone;
+    html += `<div class="group">
+  <h2><span>${escapeHtml(t.text)}</span><span class="count">${groupCompleted}/${groupTotal}</span></h2>
+  <div class="item ${t.done ? 'done' : ''}"><span class="text">${t.done ? '✓ ' : '☐ '} ${escapeHtml(t.text)}</span></div>`;
+    for (const s of t.subtasks) {
+      html += `<div class="sub ${s.done ? 'done' : ''}">${s.done ? '✓' : '☐'} ${escapeHtml(s.text)}</div>`;
+    }
+    if (t.dueDate) html += `<div class="due">  Due: ${escapeHtml(t.dueDate)}</div>`;
+    html += `</div>`;
+  }
+
+  html += `<p style="color:#999;font-size:12px;margin-top:24px;">Generated by To Do app (Supabase sync)</p></body></html>`;
+
+  const blob = new Blob([html], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `todo-snapshot-${new Date().toISOString().slice(0,10)}.html`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ---- Render ----
+function renderApp() {
+  const { total, done } = computeProgress();
+  const pct = total ? Math.round((done / total) * 100) : 0;
+
+  let groupsHtml = '';
+  if (todos.length === 0) {
+    groupsHtml = `<div class="empty-state"><h3>No tasks yet</h3><p>Add your first task below to get started.</p></div>`;
+  } else {
+    for (const t of todos) {
+      const subDone = t.subtasks.filter(s => s.done).length;
+      const groupTotal = 1 + t.subtasks.length;
+      const groupCompleted = (t.done ? 1 : 0) + subDone;
+      groupsHtml += `
+        <div class="task-group">
+          <div class="group-header">
+            <h2>${escapeHtml(t.text)}</h2>
+            <span class="count">${groupCompleted}/${groupTotal}</span>
+          </div>
+          <div class="group-body">
+            <div class="item ${t.done ? 'done' : ''}">
+              <label>
+                <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTodo('${t.id}')">
+                <span class="text">${escapeHtml(t.text)}</span>
+              </label>
+              <div class="actions">
+                <button onclick="editTodo('${t.id}')">Edit</button>
+                <button class="danger" onclick="deleteTodo('${t.id}')">Delete</button>
+              </div>
+            </div>
+            ${t.subtasks.length > 0 ? `<div class="subtasks">
+              ${t.subtasks.map((s, i) => `
+                <div class="subtask ${s.done ? 'done' : ''}">
+                  <input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleSubtask('${t.id}', ${i})">
+                  <span class="text">${escapeHtml(s.text)}</span>
+                  <div class="actions">
+                    <button onclick="editSubtask('${t.id}', ${i})">Edit</button>
+                    <button class="danger" onclick="deleteSubtask('${t.id}', ${i})">✕</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>` : ''}
+            <div class="add-row">
+              <input type="text" id="subtask-input-${t.id}" placeholder="Add subtask..." onkeydown="if(event.key==='Enter') addSubtaskFromInput('${t.id}')">
+              <button onclick="addSubtaskFromInput('${t.id}')">+ Subtask</button>
+            </div>
+            ${t.dueDate ? `<div class="due">Due: ${escapeHtml(t.dueDate)}</div>` : ''}
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  document.getElementById('app').innerHTML = `
+    <div class="container">
+      <header>
+        <h1>To Do</h1>
+        <div class="user-bar">
+          <span class="email">${escapeHtml(currentUser.email)}</span>
+          <button onclick="signOut()">Sign out</button>
+        </div>
+      </header>
+      <p class="subtitle">Main tasks and subtasks — synced to the cloud via Google</p>
+
+      <div class="card">
+        <div class="progress">
+          <strong>Overall Progress</strong>
+          <div class="bar"><span style="width:${pct}%"></span></div>
+          <span class="meta">${done}/${total} · ${pct}%</span>
+        </div>
+        <div class="toolbar">
+          <button class="primary" onclick="showAddModal()">+ Add task</button>
+          <button onclick="downloadList()">Download updated list</button>
+        </div>
+      </div>
+
+      ${groupsHtml}
+
+      <p style="color:var(--muted);font-size:12px;margin-top:16px;text-align:center;">
+        Tasks sync across devices via Supabase. Data is private to your Google account.
+      </p>
+    </div>
+
+    <div class="modal-backdrop" id="add-modal">
+      <div class="modal">
+        <h3>Add task</h3>
+        <input type="text" id="new-task-text" placeholder="Task name" autofocus>
+        <input type="text" id="new-task-due" placeholder="Due date (optional)">
+        <div class="modal-actions">
+          <button onclick="closeAddModal()">Cancel</button>
+          <button class="primary" onclick="submitAddTask()">Add</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const taskInput = document.getElementById('new-task-text');
+  if (taskInput) taskInput.addEventListener('keydown', e => { if (e.key === 'Enter') submitAddTask(); });
+}
+
+function showAddModal() {
+  document.getElementById('add-modal').classList.add('show');
+  setTimeout(() => document.getElementById('new-task-text').focus(), 50);
+}
+
+function closeAddModal() {
+  document.getElementById('add-modal').classList.remove('show');
+  document.getElementById('new-task-text').value = '';
+  document.getElementById('new-task-due').value = '';
+}
+
+async function submitAddTask() {
+  const text = document.getElementById('new-task-text').value.trim();
+  const due = document.getElementById('new-task-due').value.trim();
+  if (!text) return;
+  closeAddModal();
+  await addTodo(text, due || null);
+}
+
+async function addSubtaskFromInput(todoId) {
+  const input = document.getElementById(`subtask-input-${todoId}`);
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  await addSubtask(todoId, text);
+}
+
+// ---- Init ----
+async function init() {
+  const loggedIn = await checkAuth();
+  if (loggedIn) {
+    await loadTodos();
+    renderApp();
+    subscribeRealtime();
+  } else {
+    renderAuthScreen();
+  }
+}
+
+// Listen for auth state changes
+sb.auth.onAuthStateChange(async (event, session) => {
+  if (event === 'SIGNED_IN' && session) {
+    currentUser = session.user;
+    await loadTodos();
+    renderApp();
+    subscribeRealtime();
+  } else if (event === 'SIGNED_OUT') {
+    currentUser = null;
+    todos = [];
+    renderAuthScreen();
+  }
+});
+
+init();
+</script>
+</body>
+</html>
