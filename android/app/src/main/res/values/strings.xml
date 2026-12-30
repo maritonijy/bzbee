@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">BZBee</string>
+    <string name="title_activity_main">BZBee</string>
+    <string name="package_name">com.bzbee.app</string>
+    <string name="custom_url_scheme">com.bzbee.app</string>
+</resources>
