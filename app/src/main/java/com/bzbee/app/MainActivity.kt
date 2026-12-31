@@ -159,6 +159,14 @@ class MainActivity : Activity() {
         if (webView.canGoBack()) webView.goBack() else super.onBackPressed()
     }
 
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == NOTIFICATION_REQUEST) {
+            val granted = grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED
+            webView.evaluateJavascript("window.bzbeeAndroidNotificationPermission?.($granted)", null)
+        }
+    }
+
     override fun onDestroy() {
         webView.removeJavascriptInterface("AndroidBridge")
         webView.destroy()
@@ -174,6 +182,9 @@ class MainActivity : Activity() {
                 requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), NOTIFICATION_REQUEST)
             }
         }
+
+        @JavascriptInterface
+        fun notificationPermissionGranted(): Boolean = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
         @JavascriptInterface
         fun toast(message: String) {
